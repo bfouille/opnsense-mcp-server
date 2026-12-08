@@ -5,13 +5,14 @@ Registers all tool modules and starts the STDIO server.
 
 from __future__ import annotations
 
+import sys
 from collections.abc import AsyncIterator
 from typing import Any
 
 from fastmcp import Context, FastMCP
 from fastmcp.server.lifespan import lifespan
 
-from opnsense_mcp import __version__
+from opnsense_mcp import __version__, write_lock
 from opnsense_mcp.api_client import OPNsenseAPI, SavepointManager
 from opnsense_mcp.config import load_config
 from opnsense_mcp.config_cache import ConfigCache
@@ -107,7 +108,9 @@ from opnsense_mcp.tools import (  # noqa: E402
 
 
 def main() -> None:
-    """Entry point for the OPNsense MCP server."""
+    """Entry point: the MCP server, or with arguments the write-unlock command line."""
+    if len(sys.argv) > 1:
+        raise SystemExit(write_lock.cli(sys.argv[1:]))
     mcp.run(transport="stdio")
 
 

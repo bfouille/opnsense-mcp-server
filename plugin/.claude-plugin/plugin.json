@@ -1,7 +1,7 @@
 {
   "name": "opnsense",
-  "version": "0.4.2-bf.1",
-  "description": "OPNsense firewall MCP server (bfouille fork, with Caddy tools), run with uvx. Asks for the firewall URL and API credentials at install.",
+  "version": "0.4.2-bf.2",
+  "description": "OPNsense firewall MCP server (bfouille fork, with Caddy tools), run with uvx. Writes stay locked until you run /opnsense:unlock for a limited time.",
   "author": {
     "name": "Bruno Fouille",
     "url": "https://github.com/bfouille"
@@ -9,7 +9,11 @@
   "homepage": "https://github.com/bfouille/opnsense-mcp-server",
   "repository": "https://github.com/bfouille/opnsense-mcp-server",
   "license": "MIT",
-  "keywords": ["opnsense", "firewall", "mcp"],
+  "keywords": [
+    "opnsense",
+    "firewall",
+    "mcp"
+  ],
   "userConfig": {
     "url": {
       "type": "string",
@@ -39,8 +43,8 @@
     },
     "allow_writes": {
       "type": "boolean",
-      "title": "Allow write operations",
-      "description": "Lets Claude change the live firewall (rules, aliases, NAT, Caddy...). Keep off for read-only diagnostics",
+      "title": "Allow writes to be unlocked",
+      "description": "Master switch. On: write tools still stay locked until you run /opnsense:unlock (time-limited). Off: writes can never be unlocked",
       "default": false
     },
     "allow_sensitive": {

@@ -9,12 +9,20 @@ Environment variables:
     OPNSENSE_ALLOW_SENSITIVE: Permit include_sensitive=true on config
         tools (default: false). Without this, passwords/keys are always
         redacted regardless of tool parameters.
+    OPNSENSE_REQUIRE_UNLOCK: When true, write tools also need a time-limited
+        unlock by a person (`opnsense-mcp unlock 30m`), see write_lock.py
+        (default: false).
+    OPNSENSE_WRITE_UNLOCK_FILE: Unlock file location (default:
+        ~/.config/opnsense-mcp/write-unlock).
 """
 
 from __future__ import annotations
 
 import os
 from dataclasses import dataclass
+from pathlib import Path
+
+from opnsense_mcp.write_lock import unlock_file_path
 
 _TRUTHY = frozenset({"true", "1", "yes"})
 _FALSY = frozenset({"false", "0", "no"})
@@ -34,9 +42,14 @@ class OPNsenseConfig:
     verify_ssl: bool
     allow_writes: bool
     allow_sensitive: bool = False
+    require_unlock: bool = False
+    unlock_file: Path | None = None
 
     def __repr__(self) -> str:
-        return f"OPNsenseConfig(url={self.url!r}, verify_ssl={self.verify_ssl}, allow_writes={self.allow_writes})"
+        return (
+            f"OPNsenseConfig(url={self.url!r}, verify_ssl={self.verify_ssl}, "
+            f"allow_writes={self.allow_writes}, require_unlock={self.require_unlock})"
+        )
 
 
 def _parse_bool(value: str, var_name: str) -> bool:
@@ -87,6 +100,17 @@ def load_config() -> OPNsenseConfig:
     allow_sensitive_raw = os.environ.get("OPNSENSE_ALLOW_SENSITIVE", "false").strip()
     allow_sensitive = _parse_bool(allow_sensitive_raw, "OPNSENSE_ALLOW_SENSITIVE")
 
+    require_unlock_raw = os.environ.get("OPNSENSE_REQUIRE_UNLOCK", "false").strip()
+    require_unlock = _parse_bool(require_unlock_raw, "OPNSENSE_REQUIRE_UNLOCK")
+
+    unlock_file: Path | None = None
+    if require_unlock:
+        try:
+            unlock_file = unlock_file_path()
+        except RuntimeError as exc:  # no home directory in a minimal environment
+            msg = "OPNSENSE_REQUIRE_UNLOCK=true needs a home directory or OPNSENSE_WRITE_UNLOCK_FILE"
+            raise ConfigError(msg) from exc
+
     return OPNsenseConfig(
         url=url,
         api_key=api_key,
@@ -94,4 +118,6 @@ def load_config() -> OPNsenseConfig:
         verify_ssl=verify_ssl,
         allow_writes=allow_writes,
         allow_sensitive=allow_sensitive,
+        require_unlock=require_unlock,
+        unlock_file=unlock_file,
     )

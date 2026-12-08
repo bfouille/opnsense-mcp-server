@@ -8,11 +8,13 @@ from __future__ import annotations
 
 import posixpath
 import re
+from datetime import datetime
 from typing import Any
 
 import httpx
 
 from opnsense_mcp.config import OPNsenseConfig
+from opnsense_mcp.write_lock import unlocked_until
 
 # --- Dangerous endpoints that execute immediately with no confirmation ---
 BLOCKED_ENDPOINTS: frozenset[str] = frozenset(
@@ -486,14 +488,38 @@ class OPNsenseAPI:
         """The OPNsense (major, minor) detected on first connect, or None."""
         return self._detected_version
 
+    def writes_unlocked_until(self) -> datetime | None:
+        """Return when the current time-limited write unlock ends, or None if locked.
+
+        Only meaningful when OPNSENSE_REQUIRE_UNLOCK is true. Read from disk on
+        every call, so an unlock or lock takes effect without a restart.
+        """
+        if self._config.unlock_file is None:
+            return None
+        return unlocked_until(self._config.unlock_file)
+
+    def writes_enabled(self) -> bool:
+        """Return True if a write tool would be allowed right now."""
+        if not self._config.allow_writes:
+            return False
+        return not self._config.require_unlock or self.writes_unlocked_until() is not None
+
     def require_writes(self) -> None:
         """Raise if write operations are disabled.
 
         Raises:
-            WriteDisabledError: If OPNSENSE_ALLOW_WRITES is not true.
+            WriteDisabledError: If OPNSENSE_ALLOW_WRITES is not true, or if
+                OPNSENSE_REQUIRE_UNLOCK is true and no unlock is in force.
         """
         if not self._config.allow_writes:
             msg = "Write operations disabled. Set OPNSENSE_ALLOW_WRITES=true to enable."
+            raise WriteDisabledError(msg)
+        if self._config.require_unlock and self.writes_unlocked_until() is None:
+            msg = (
+                "Write operations are locked. Only the user can unlock them, for a limited time: "
+                "/opnsense:unlock in Claude Code, or `opnsense-mcp unlock 30m` in a terminal. "
+                "Ask the user; do not try to unlock writes yourself."
+            )
             raise WriteDisabledError(msg)
 
     async def get(

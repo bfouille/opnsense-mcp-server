@@ -4,7 +4,7 @@
       "command": "uvx",
       "args": [
         "--from",
-        "git+https://github.com/bfouille/opnsense-mcp-server@v0.4.2-bf.1",
+        "git+https://github.com/bfouille/opnsense-mcp-server@v0.4.2-bf.2",
         "opnsense-mcp"
       ],
       "env": {
@@ -13,7 +13,8 @@
         "OPNSENSE_API_SECRET": "${user_config.api_secret}",
         "OPNSENSE_VERIFY_SSL": "${user_config.verify_ssl}",
         "OPNSENSE_ALLOW_WRITES": "${user_config.allow_writes}",
-        "OPNSENSE_ALLOW_SENSITIVE": "${user_config.allow_sensitive}"
+        "OPNSENSE_ALLOW_SENSITIVE": "${user_config.allow_sensitive}",
+        "OPNSENSE_REQUIRE_UNLOCK": "true"
       }
     }
   }

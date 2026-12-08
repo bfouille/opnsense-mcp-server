@@ -202,7 +202,10 @@ async def opn_mcp_info(ctx: Context) -> dict[str, Any]:
     instead of raised.
     Returns: dict with 'mcp_version', 'write_mode', 'opnsense_version',
     'api_style', 'savepoint_support' and, only when detection failed,
-    'version_detection_error'. 'savepoint_support' is true when the
+    'version_detection_error'. 'write_mode' is true only if a write tool would
+    run right now. When the server requires a time-limited unlock, it also has
+    'write_unlock_required' (true) and 'write_unlocked_until' (ISO-8601 UTC, or
+    null while locked); only the user can unlock. 'savepoint_support' is true when the
     60-second auto-revert is available, false when OPNsense no longer offers it
     (26.7+ removed it upstream, so firewall changes are immediate and permanent),
     and null when no firewall write has probed for it yet.
@@ -218,11 +221,15 @@ async def opn_mcp_info(ctx: Context) -> dict[str, Any]:
     version = api.detected_version
     result: dict[str, Any] = {
         "mcp_version": __version__,
-        "write_mode": api._config.allow_writes,
+        "write_mode": api.writes_enabled(),
         "opnsense_version": f"{version[0]}.{version[1]}" if version else None,
         "api_style": "snake_case" if api._use_snake_case else "camelCase",
         "savepoint_support": get_savepoint_manager(ctx).supported,
     }
+    if api._config.require_unlock:
+        expiry = api.writes_unlocked_until() if api._config.allow_writes else None
+        result["write_unlock_required"] = True
+        result["write_unlocked_until"] = expiry.isoformat(timespec="seconds") if expiry else None
     if version_detection_error is not None:
         result["version_detection_error"] = version_detection_error
     return result
