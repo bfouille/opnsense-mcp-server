@@ -2,6 +2,8 @@
 .claude/
 CLAUDE.md
 .mcp.json
+# The plugin's server definition holds only ${user_config.*} placeholders, no secrets
+!plugin/.mcp.json
 
 # Python
 __pycache__/
