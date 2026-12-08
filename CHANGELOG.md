@@ -8,6 +8,18 @@ This project follows [Semantic Versioning](https://semver.org/).
 
 ### Added
 
+- **Time-limited write unlock:** with `OPNSENSE_REQUIRE_UNLOCK=true`, write tools stay refused
+  even with `OPNSENSE_ALLOW_WRITES=true` until a person runs `opnsense-mcp unlock [DURATION]`
+  (default 30m, max 8h). `opnsense-mcp lock` and `opnsense-mcp write-status` complete it. The
+  server reads the unlock file (`OPNSENSE_WRITE_UNLOCK_FILE`, default
+  `~/.config/opnsense-mcp/write-unlock`) on every write, so locking and unlocking need no
+  restart and writes lock again by themselves. `opn_mcp_info` now reports `write_mode` as
+  whether a write would run right now, plus `write_unlock_required` and
+  `write_unlocked_until`. Off by default: upstream behaviour is unchanged.
+- **Claude Code plugin** (`plugin/`): runs the server with `uvx` at a pinned tag, with
+  `/opnsense:unlock`, `/opnsense:lock` and `/opnsense:write-status`, plus a PreToolUse hook
+  that stops the model from unlocking writes itself.
+
 - **Caddy (os-caddy) tools — 12 new tools (81 → 93):** `opn_caddy_status`, `opn_caddy_general`,
   `opn_caddy_search`, `opn_caddy_get`, `opn_caddy_caddyfile` (read), and `opn_caddy_add`,
   `opn_caddy_update`, `opn_caddy_delete`, `opn_caddy_toggle`, `opn_caddy_set_general`,
