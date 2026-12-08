@@ -1,0 +1,53 @@
+{
+  "name": "opnsense",
+  "version": "0.4.2-bf.1",
+  "description": "OPNsense firewall MCP server (bfouille fork, with Caddy tools), run with uvx. Asks for the firewall URL and API credentials at install.",
+  "author": {
+    "name": "Bruno Fouille",
+    "url": "https://github.com/bfouille"
+  },
+  "homepage": "https://github.com/bfouille/opnsense-mcp-server",
+  "repository": "https://github.com/bfouille/opnsense-mcp-server",
+  "license": "MIT",
+  "keywords": ["opnsense", "firewall", "mcp"],
+  "userConfig": {
+    "url": {
+      "type": "string",
+      "title": "OPNsense API URL",
+      "description": "Base URL of the OPNsense API, ending in /api, e.g. https://192.168.1.1/api",
+      "required": true
+    },
+    "api_key": {
+      "type": "string",
+      "title": "API key",
+      "description": "OPNsense API key (System > Access > Users > API keys)",
+      "sensitive": true,
+      "required": true
+    },
+    "api_secret": {
+      "type": "string",
+      "title": "API secret",
+      "description": "OPNsense API secret paired with the key",
+      "sensitive": true,
+      "required": true
+    },
+    "verify_ssl": {
+      "type": "boolean",
+      "title": "Verify TLS certificate",
+      "description": "Turn off only for a self-signed firewall certificate on a trusted network",
+      "default": true
+    },
+    "allow_writes": {
+      "type": "boolean",
+      "title": "Allow write operations",
+      "description": "Lets Claude change the live firewall (rules, aliases, NAT, Caddy...). Keep off for read-only diagnostics",
+      "default": false
+    },
+    "allow_sensitive": {
+      "type": "boolean",
+      "title": "Allow unredacted config",
+      "description": "Lets config tools return passwords and keys when asked with include_sensitive=true. Keep off",
+      "default": false
+    }
+  }
+}
